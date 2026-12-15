@@ -19,5 +19,6 @@ An untethered ramdisk based jailbreak for 64 bit devices running iOS 9.2 to 9.3.
 
 A computer running macOS or Linux
 > If you are using Linux, make sure that usbmuxd is installed. You can install it from your distribution's package manager.
+
 At least 5GB free space in your computer to download ramdisk components and to backup the root filesystem.
 At least 10 minutes to wait for the jailbreak to be fully installed.
