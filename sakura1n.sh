@@ -391,6 +391,9 @@ fix_cydia() {
         killall iproxy &>/dev/null
         exit 1
     fi
+    "$bin"/sshpass -p 'alpine' ssh -o HostKeyAlgorithms=+ssh-rsa -p 2222 root@127.0.0.1 "mkdir /dpkg/alternatives"
+    "$bin"/sshpass -p 'alpine' ssh -o HostKeyAlgorithms=+ssh-rsa -p 2222 root@127.0.0.1 "mkdir /dpkg/parts"
+    "$bin"/sshpass -p 'alpine' ssh -o HostKeyAlgorithms=+ssh-rsa -p 2222 root@127.0.0.1 "mkdir /dpkg/updates"
     if "$bin"/sshpass -p 'alpine' ssh -o HostKeyAlgorithms=+ssh-rsa -p 2222 root@127.0.0.1 "test -d /usr/lib/dpkg/info"; then
         "$bin"/sshpass -p 'alpine' ssh -o HostKeyAlgorithms=+ssh-rsa -p 2222 root@127.0.0.1 "rm -r /usr/lib/dpkg/info"
     fi
