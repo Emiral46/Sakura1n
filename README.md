@@ -21,4 +21,23 @@ A computer running macOS or Linux
 > If you are using Linux, make sure that usbmuxd is installed. You can install it from your distribution's package manager.
 
 At least 5GB free space in your computer to download ramdisk components and to backup the root filesystem.
-At least 10 minutes to wait for the jailbreak to be fully installed.
+
+## Usage
+
+```
+./sakura1n.sh
+
+# Back up the root filesystem (disk0s1s1) and then jailbreak your device.
+
+./sakura1n.sh no_backup
+
+# Jailbreak your device without performing root filesystem backup. (Not recommended)
+
+./sakura1n.sh fix_cydia
+
+# Perform the necessary fixes in normal mode without needing to reinstall jailbreak to get Cydia fully working.
+
+./sakura1n.sh restore_rootfs
+
+# Restore the backed up root filesystem to the device.
+```
