@@ -6,6 +6,7 @@ An untethered ramdisk based jailbreak for 64 bit devices running iOS 9.2 to 9.3.
 <!--- Mobile --->
 
 | Device                      | iOS versions | Device                              | iOS versions |
+| -                           | -            | -                                   | -            |
 | iPhone 5s                   | 9.2 - 9.3.4  | iPad Air (1st generation)           | 9.2 - 9.3.4  |
 | iPhone 6                    | 9.2 - 9.3.4  | iPad Air 2                          | 9.2 - 9.3.4  |
 | iPhone 6 Plus               | 9.2 - 9.3.4  | iPad Mini 2                         | 9.2 - 9.3.4  |
