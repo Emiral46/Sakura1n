@@ -41,3 +41,9 @@ At least 5GB free space in your computer to download ramdisk components and to b
 
 # Restore the backed up root filesystem to the device.
 ```
+
+## Tools used
+
+Legacy-iOS-Kit by LukeZGD
+SSH Ramdisk script by verygenericname
+Kok3shi9 Untether by dora2iOS
