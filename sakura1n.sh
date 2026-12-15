@@ -166,6 +166,9 @@ boot_ramdisk() {
         echo -e "Make sure you have enough free space in your computer."
         exit 1
     }
+    if [ -f src/ssh.tar.gz ]; then
+        gzip -d src/ssh.tar.gz
+    fi
     if [ "$os" = 'Darwin' ]; then
         "$bin"/img4 -i work/"$(/usr/bin/plutil -extract "BuildIdentities".0."Manifest"."RestoreRamDisk"."Info"."Path" xml1 -o - work/BuildManifest.plist | grep '<string>' |cut -d\> -f2 |cut -d\< -f1 | head -1)" -o work/ramdisk.dmg || patchfailed
         hdiutil resize -size 210MB work/ramdisk.dmg || patchfailed
