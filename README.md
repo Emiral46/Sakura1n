@@ -37,6 +37,14 @@ At least 5GB free space in your computer to download ramdisk components and to b
 
 # Perform the necessary fixes in normal mode without needing to reinstall jailbreak to get Cydia fully working.
 
+./sakura1n.sh install_untether
+
+# Install Kok3shi9 untether only rather than reinstalling jailbreak (For devices that are pre-jailbroken)
+
+./sakura1n.sh remove_untether
+
+# Remove Kok3shi9 untether.
+
 ./sakura1n.sh restore_rootfs
 
 # Restore the backed up root filesystem to the device.
