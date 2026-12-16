@@ -9,6 +9,7 @@ else
     echo -e "\033[0;31mERROR: Your operating system is not supported by this tool.\033[0m"
     exit 1
 fi
+arg="$1"
 
 start_usbmuxd() {
     if pgrep -x usbmuxd >/dev/null; then
@@ -237,7 +238,7 @@ boot_ramdisk() {
 
     "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/mount_hfs /dev/disk0s1s1 /mnt1"
     iosversion=$("$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "sed -n '/<key>ProductVersion<\/key>/{ n; s/.*<string>\(.*\)<\/string>.*/\1/p; }' /mnt1/System/Library/CoreServices/SystemVersion.plist")
-    echo -e "\nDetected $deviceid running iOS $iosversion."
+    echo -e "Detected $deviceid running iOS $iosversion."
     "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/umount /mnt1"
     if [ "$(echo "$iosversion" | cut -d. -f1)" -ne 9 ] || [ "$(echo "$iosversion" | cut -d. -f2)" -lt 2 ] || [ "$(echo "$iosversion" | cut -d. -f3)" -gt 4 ]; then
         echo -e "\033[0;31mERROR: Your iOS version is not supported by this tool.\033[0m"
@@ -245,6 +246,8 @@ boot_ramdisk() {
         "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/reboot"
         killall iproxy &>/dev/null
         exit 1
+    else
+        echo -e ""
     fi 
 }
 
@@ -331,7 +334,14 @@ install_jailbreak() {
     else
         "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "rm /mnt1/openssl.tar"
     fi
+    "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "touch /mnt1/.sakura1n"
+}
+
+install_untether() {
     echo -e "Installing Kok3shi9 Untether..."
+    if [ "$arg" = "install_untether" ]; then
+        "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/mount_hfs /dev/disk0s1s1 /mnt1"
+    fi
     "$bin"/sshpass -p 'alpine' scp -P 2222 -O src/jailbreak/kok3shi9.tar root@127.0.0.1:/mnt1
     if ! "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "test -d /mnt1/untether"; then
         "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "mkdir /mnt1/untether"
@@ -349,11 +359,36 @@ install_jailbreak() {
     else
         "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "rm /mnt1/kok3shi9.tar"
     fi
-    "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "touch /mnt1/.sakura1n"
-    echo -e "\033[0;32mSuccessfully jailbroke the device.\033[0m\n"
-    echo -e "Your device should now boot back to normal mode jailbroken."
-    echo -e "However, to get Cydia fully working, some extra patches have to be applied in normal mode."
-    echo -e "Do not unplug your device from the computer yet."
+    if [ "$arg" = "install_untether" ]; then
+        echo -e "\033[0;32mSuccessfully installed Kok3shi9 Untether.\033[0m"
+    else
+        echo -e "\033[0;32mSuccessfully jailbroke the device.\033[0m\n"
+        echo -e "Your device should now boot back to normal mode jailbroken."
+        echo -e "However, to get Cydia fully working, some extra patches have to be applied in normal mode."
+        echo -e "Do not unplug your device from the computer yet."
+    fi
+    "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/umount /mnt1"
+    "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/reboot"
+    killall iproxy &>/dev/null
+    sleep 1
+}
+
+remove_untether() {
+    echo -e "Uninstalling Kok3shi9 Untether..."
+    "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/mount_hfs /dev/disk0s1s1 /mnt1"
+    if ! "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "test -f /mnt1/usr/libexec/rtbuddyd_o"; then
+        echo -e "Kok3shi9 untether is not installed in first place."
+        "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/umount /mnt1"
+        "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/reboot"
+        killall iproxy &>/dev/null
+        exit 1
+    else
+        "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "rm /mnt1/usr/libexec/rtbuddyd"
+        "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "mv /mnt1/usr/libexec/rtbuddyd_o /mnt1/usr/libexec/rtbuddyd"
+    fi
+    "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "rm -r /mnt1/untether"
+    "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "rm /mnt1/--early-boot"
+    echo -e "\033[0;32mSuccessfully uninstalled Kok3shi9 Untether.\033[0m"
     "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/umount /mnt1"
     "$bin"/sshpass -p 'alpine' ssh -p 2222 root@127.0.0.1 "/sbin/reboot"
     killall iproxy &>/dev/null
@@ -453,30 +488,32 @@ stop_usbmuxd() {
     sudo pkill -x usbmuxd
 }
 
-if [ -z "$1" ]; then
+if [ -z "$arg" ]; then
     if [ "$os" = 'Linux' ]; then
         start_usbmuxd
     fi
     boot_ramdisk
     backup_rootfs
     install_jailbreak
+    install_untether
     fix_cydia
     if [ "$os" = 'Linux' ]; then
         stop_usbmuxd
     fi
     exit 0
-elif [ "$1" = "no_backup" ]; then
+elif [ "$arg" = "no_backup" ]; then
     if [ "$os" = 'Linux' ]; then
         start_usbmuxd
     fi
     boot_ramdisk
     install_jailbreak
+    install_untether
     fix_cydia
     if [ "$os" = 'Linux' ]; then
         stop_usbmuxd
     fi
     exit 0
-elif [ "$1" = "restore_rootfs" ]; then
+elif [ "$arg" = "restore_rootfs" ]; then
     if [ "$os" = 'Linux' ]; then
         start_usbmuxd
     fi
@@ -486,7 +523,7 @@ elif [ "$1" = "restore_rootfs" ]; then
         stop_usbmuxd
     fi
     exit 0
-elif [ "$1" = "fix_cydia" ]; then
+elif [ "$arg" = "fix_cydia" ]; then
     if [ "$os" = 'Darwin' ]; then
         if ! system_profiler SPUSBDataType SPUSBHostDataType 2> /dev/null | grep -Eqi 'iPhone|iPad|iPod' >> /dev/null; then
             echo -e "Waiting for device in normal mode..."
@@ -502,6 +539,26 @@ elif [ "$1" = "fix_cydia" ]; then
     else
         echo -e "\033[0;31mERROR: Your operating system is not supported by this tool.\033[0m"
         exit 1
+    fi
+    exit 0
+elif [ "$arg" = "install_untether" ]; then
+    if [ "$os" = 'Linux' ]; then
+        start_usbmuxd
+    fi
+    boot_ramdisk
+    install_untether
+    if [ "$os" = 'Linux' ]; then
+        stop_usbmuxd
+    fi
+    exit 0
+elif [ "$arg" = "remove_untether" ]; then
+    if [ "$os" = 'Linux' ]; then
+        start_usbmuxd
+    fi
+    boot_ramdisk
+    remove_untether
+    if [ "$os" = 'Linux' ]; then
+        stop_usbmuxd
     fi
     exit 0
 else 
