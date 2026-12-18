@@ -127,7 +127,7 @@ boot_ramdisk() {
     echo -e "Patching iBEC..."
     "$bin"/gaster decrypt work/"$(awk "/""${model}""/{x=1}x&&/iBEC[.]/{print;exit}" work/BuildManifest.plist | grep '<string>' |cut -d\> -f2 |cut -d\< -f1 | sed 's/Firmware[/]dfu[/]//')" work/iBEC.dec
     bootargs="rd=md0 debug=0x2014e -v wdt=-1"
-    if [ "$cpid" = "0x7000" ] || [ "$cpid" = "0x7001" ]; then
+    if [ "$cpid" = "0x8960" ] || [ "$cpid" = "0x7000" ] || [ "$cpid" = "0x7001" ]; then
         bootargs+=" nand-enable-reformat=1 -restore"
     fi
     "$bin"/iBoot64Patcher work/iBEC.dec work/iBEC.patched -b "$bootargs" -n
